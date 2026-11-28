@@ -167,3 +167,16 @@ $("#start").addEventListener("click", () => {
   $("#intro").classList.add("gone"); document.body.classList.add("run");
   setTimeout(() => go(0), 900);
 });
+
+const musica = document.getElementById("musica");
+const botaoStart = document.getElementById("start");
+
+musica.volume = 0.6;
+
+botaoStart.addEventListener("click", async () => {
+    try {
+        await musica.play();
+    } catch (erro) {
+        console.error("Erro ao reproduzir música:", erro);
+    }
+});
