@@ -1,0 +1,861 @@
+/* =========================================
+   VARIÁVEIS E CONFIGURAÇÕES GLOBAIS
+========================================= */
+
+:root {
+    --ink: #070b14;
+    --navy: #0f1a33;
+    --navy-light: #18284f;
+    --paper: #ece4d4;
+    --dim: #b5b0a5;
+    --gold: #c9a15a;
+    --gold-light: #e2c58d;
+
+    --serif: "Iowan Old Style", "Palatino Linotype",
+        Palatino, "Book Antiqua", Georgia, serif;
+
+    /* Alturas da interface fixa (barra superior e controles) */
+    --top-h: calc(2.8rem + env(safe-area-inset-top, 0px));
+    --ctrl-h: calc(4.4rem + env(safe-area-inset-bottom, 0px));
+
+    /* Largura máxima do bloco de texto */
+    --text-w: 60rem;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--serif);
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+*:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   ABERTURA
+========================================= */
+
+#intro {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+
+    display: grid;
+    place-items: center;
+
+    text-align: center;
+    padding: 2rem;
+
+    background: radial-gradient(
+        ellipse at 50% 40%,
+        var(--navy-light) 0%,
+        var(--ink) 75%
+    );
+
+    transition:
+        opacity 1.6s ease,
+        visibility 1.6s ease;
+}
+
+#intro.gone {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.intro-in > * {
+    opacity: 0;
+    animation: rise 2.2s forwards;
+}
+
+.intro-in p {
+    animation-delay: 1.2s;
+
+    color: var(--dim);
+    font-style: italic;
+    font-size: clamp(1.05rem, 2.6vw, 1.45rem);
+    line-height: 1.7;
+
+    max-width: 34ch;
+    margin: 1.6rem auto 2.6rem;
+}
+
+.intro-in button {
+    animation-delay: 2.3s;
+}
+
+h1 {
+    font-weight: 400;
+    font-size: clamp(2.4rem, 9vw, 6.5rem);
+    line-height: 1.05;
+    letter-spacing: .04em;
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+        filter: blur(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+
+#start,
+#again {
+    background: transparent;
+    color: var(--paper);
+    border: 1px solid var(--gold);
+
+    padding: .9rem 2.2rem;
+
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    font-size: .85rem;
+
+    transition: .4s ease;
+}
+
+#start:hover,
+#again:hover {
+    background: var(--gold);
+    color: var(--ink);
+}
+
+
+/* =========================================
+   ÁREA DOS SLIDES
+   Layout: IMAGEM EM CIMA + TEXTO EMBAIXO
+========================================= */
+
+#deck {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+}
+
+.slide {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    /* Reserva espaço para a barra superior e para os controles */
+    padding-top: var(--top-h);
+    padding-bottom: var(--ctrl-h);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+
+    background: var(--ink);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition:
+        opacity 1.2s ease,
+        visibility 1.2s ease;
+}
+
+.slide.on {
+    opacity: 1;
+    visibility: visible;
+}
+
+
+/* =========================================
+   IMAGEM / VÍDEO (parte de cima)
+========================================= */
+
+.ph {
+    position: relative;
+
+    flex: 1 1 0;       /* ocupa todo o espaço que sobrar */
+    min-height: 22vh;  /* nunca fica minúscula */
+    min-height: 22dvh;
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+    background: var(--ink);
+}
+
+.ph img,
+.ph video {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+
+    /* contain = a foto aparece inteira, sem cortes, em qualquer tela */
+    object-fit: contain;
+    object-position: center;
+
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+}
+
+.ph img {
+    opacity: 1;
+}
+
+.ph video {
+    background: #000;
+}
+
+/* Movimento cinematográfico discreto */
+
+.on .ph img.ld {
+    animation: kb 24s ease-in-out forwards;
+}
+
+@keyframes kb {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.03);
+    }
+}
+
+
+/* =========================================
+   TEXTO (parte de baixo)
+========================================= */
+
+.tx {
+    position: relative;
+    z-index: 2;
+
+    flex: 0 0 auto;
+    width: 100%;
+
+    /* limite de altura: o texto rola se for muito longo */
+    max-height: 42vh;
+    max-height: 42dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+
+    /* centraliza o conteúdo e deixa a faixa ocupar toda a largura */
+    padding-block: 1.2rem 1.4rem;
+    padding-inline: max(
+        clamp(1rem, 5vw, 3rem),
+        calc((100% - var(--text-w)) / 2)
+    );
+
+    background: linear-gradient(
+        to bottom,
+        rgba(7, 11, 20, .92),
+        var(--ink) 60%
+    );
+
+    border-top: 1px solid rgba(201, 161, 90, .55);
+    text-align: left;
+}
+
+.tx > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+}
+
+/* Capítulo */
+
+.k {
+    color: var(--gold);
+
+    font-style: italic;
+    font-size: clamp(.72rem, 1.4vw, .9rem);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+
+    margin-bottom: .5rem;
+}
+
+/* Título */
+
+.tx h2 {
+    color: #f5e8c9;
+
+    font-weight: 400;
+    font-size: clamp(1.45rem, 3.4vw, 2.6rem);
+    line-height: 1.15;
+
+    margin-bottom: .7rem;
+}
+
+/* Legenda */
+
+.cap {
+    color: var(--gold-light);
+
+    font-style: italic;
+    font-size: clamp(.98rem, 1.7vw, 1.25rem);
+    line-height: 1.55;
+
+    padding-left: .9rem;
+    margin-bottom: .8rem;
+
+    border-left: 2px solid var(--gold);
+}
+
+/* Narrativa */
+
+.tx p:not(.k):not(.cap) {
+    color: #e3dfd5;
+
+    font-size: clamp(.92rem, 1.35vw, 1.1rem);
+    line-height: 1.7;
+
+    max-width: 68ch;
+}
+
+/* Informação complementar */
+
+.tx small {
+    display: block;
+
+    margin-top: .9rem;
+
+    color: var(--gold);
+    font-style: italic;
+    font-size: .85rem;
+    letter-spacing: .04em;
+}
+
+/* Barra de rolagem do texto */
+
+.tx::-webkit-scrollbar {
+    width: 4px;
+}
+
+.tx::-webkit-scrollbar-thumb {
+    background: var(--gold);
+    border-radius: 10px;
+}
+
+
+/* =========================================
+   CARTÃO DE CAPÍTULO
+========================================= */
+
+#chap {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+
+    display: grid;
+    place-items: center;
+
+    text-align: center;
+
+    background: var(--ink);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition:
+        opacity 1s ease,
+        visibility 1s ease;
+}
+
+#chap.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+#chap span {
+    color: var(--gold);
+    font-style: italic;
+    letter-spacing: .15em;
+}
+
+#chap h2 {
+    color: var(--paper);
+
+    font-weight: 400;
+    font-size: clamp(2rem, 7vw, 5rem);
+
+    margin-top: .6rem;
+    padding: 0 1rem;
+}
+
+
+/* =========================================
+   ENCERRAMENTO (foto em cima, texto embaixo)
+========================================= */
+
+#finale {
+    position: fixed;
+    inset: 0;
+    z-index: 12;
+
+    display: flex;
+    flex-direction: column;
+
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+
+    background: var(--ink);
+    overflow: hidden;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition:
+        opacity 2s ease,
+        visibility 2s ease;
+}
+
+#finale.on {
+    opacity: 1;
+    visibility: visible;
+}
+
+.finale-photo {
+    display: block;
+
+    flex: 1 1 0;
+    min-height: 25vh;
+    min-height: 25dvh;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+
+    object-fit: contain;
+    object-position: center;
+
+    background: var(--ink);
+}
+
+.finale-text {
+    position: relative;
+    z-index: 2;
+
+    flex: 0 0 auto;
+    width: 100%;
+
+    max-height: 48vh;
+    max-height: 48dvh;
+    overflow-y: auto;
+
+    padding-block: 1.4rem 1.8rem;
+    padding-inline: max(
+        clamp(1rem, 5vw, 3rem),
+        calc((100% - var(--text-w)) / 2)
+    );
+
+    text-align: center;
+
+    background: linear-gradient(
+        to bottom,
+        rgba(7, 11, 20, .92),
+        var(--ink) 60%
+    );
+
+    border-top: 1px solid rgba(201, 161, 90, .55);
+}
+
+#finale .f1 {
+    color: var(--paper);
+
+    font-size: clamp(1.1rem, 2.6vw, 1.7rem);
+    line-height: 1.6;
+}
+
+#finale .f2 {
+    color: var(--gold-light);
+
+    font-style: italic;
+    font-size: clamp(.98rem, 1.8vw, 1.3rem);
+    line-height: 1.7;
+
+    margin: 1.1rem 0;
+}
+
+#finale h2,
+#finale h3 {
+    color: var(--gold);
+
+    font-weight: 400;
+    letter-spacing: .05em;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+
+    margin-bottom: 1.2rem;
+}
+
+#finale #again {
+    margin-top: .3rem;
+}
+
+
+/* =========================================
+   INTERFACE SUPERIOR
+========================================= */
+
+#top {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    z-index: 20;
+
+    display: flex;
+    justify-content: space-between;
+
+    padding: 1rem 1.4rem;
+    padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+    padding-left: calc(1.4rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(1.4rem + env(safe-area-inset-right, 0px));
+
+    font-style: italic;
+    color: var(--dim);
+    font-size: .9rem;
+
+    pointer-events: none;
+
+    opacity: 0;
+    transition: opacity 1s ease;
+}
+
+
+/* =========================================
+   CONTROLES INFERIORES
+========================================= */
+
+#ctrl {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    z-index: 20;
+
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+
+    padding: .8rem 1.2rem;
+    padding-bottom: calc(.8rem + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(1.2rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(1.2rem + env(safe-area-inset-right, 0px));
+
+    background: var(--ink);
+    border-top: 1px solid rgba(201, 161, 90, .25);
+
+    opacity: 0;
+    transition: opacity 1s ease;
+}
+
+body.run #top,
+body.run #ctrl {
+    opacity: 1;
+}
+
+#ctrl button {
+    width: 2.5rem;
+    height: 2.5rem;
+
+    flex: none;
+
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+
+    background: rgba(7, 11, 20, .6);
+
+    color: var(--gold);
+    font-size: 1rem;
+
+    transition: .3s ease;
+}
+
+#ctrl button:hover {
+    background: var(--gold);
+    color: var(--ink);
+}
+
+#play.off {
+    opacity: .5;
+    text-decoration: line-through;
+}
+
+#vol {
+    width: 5rem;
+    accent-color: var(--gold);
+}
+
+/* Barra de progresso */
+
+#seg {
+    flex: 1;
+
+    display: flex;
+    align-items: center;
+    gap: 3px;
+
+    height: 1.6rem;
+    min-width: 0;
+
+    margin: 0 .4rem;
+}
+
+#seg i {
+    position: relative;
+
+    flex: 1;
+    min-width: 2px;
+
+    height: 3px;
+
+    background: rgba(255, 255, 255, .2);
+
+    cursor: pointer;
+
+    transition: .4s ease;
+}
+
+#seg i::after {
+    content: "";
+
+    position: absolute;
+    inset: -9px 0;
+}
+
+#seg i.d {
+    background: var(--gold);
+}
+
+#seg i.cur {
+    height: 7px;
+    background: var(--paper);
+}
+
+
+/* =========================================
+   TABLETS E CELULARES (retrato)
+========================================= */
+
+@media (max-width: 899px) {
+
+    .tx {
+        max-height: 40vh;
+        max-height: 40dvh;
+        padding-block: 1rem 1.2rem;
+    }
+
+    .cap {
+        padding-left: .8rem;
+    }
+
+    .finale-text {
+        max-height: 46vh;
+        max-height: 46dvh;
+    }
+}
+
+
+/* =========================================
+   CELULARES PEQUENOS
+========================================= */
+
+@media (max-width: 600px) {
+
+    :root {
+        --top-h: calc(2.4rem + env(safe-area-inset-top, 0px));
+        --ctrl-h: calc(3.9rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    #vol,
+    #fs {
+        display: none;
+    }
+
+    #ctrl {
+        gap: .4rem;
+        padding: .6rem;
+        padding-bottom: calc(.6rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    #ctrl button {
+        width: 2.1rem;
+        height: 2.1rem;
+    }
+
+    #top {
+        padding: .7rem;
+        padding-top: calc(.7rem + env(safe-area-inset-top, 0px));
+        font-size: .75rem;
+    }
+
+    #intro {
+        padding: 1rem;
+    }
+
+    #start,
+    #again {
+        padding: .8rem 1.4rem;
+        font-size: .75rem;
+    }
+}
+
+
+/* =========================================
+   CELULAR NA HORIZONTAL (pouca altura)
+========================================= */
+
+@media (max-height: 520px) {
+
+    :root {
+        --top-h: calc(1.9rem + env(safe-area-inset-top, 0px));
+        --ctrl-h: calc(3.2rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    #top {
+        padding-top: calc(.4rem + env(safe-area-inset-top, 0px));
+        padding-bottom: .4rem;
+        font-size: .72rem;
+    }
+
+    #ctrl {
+        padding-top: .4rem;
+        padding-bottom: calc(.4rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    #ctrl button {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .ph {
+        min-height: 40vh;
+        min-height: 40dvh;
+    }
+
+    .tx {
+        max-height: 38vh;
+        max-height: 38dvh;
+        padding-block: .6rem .8rem;
+    }
+
+    .k {
+        margin-bottom: .25rem;
+    }
+
+    .tx h2 {
+        font-size: 1.25rem;
+        margin-bottom: .35rem;
+    }
+
+    .cap {
+        font-size: .9rem;
+        margin-bottom: .4rem;
+    }
+
+    .tx p:not(.k):not(.cap) {
+        font-size: .85rem;
+        line-height: 1.5;
+    }
+
+    .finale-text {
+        max-height: 45vh;
+        max-height: 45dvh;
+        padding-block: .8rem 1rem;
+    }
+
+    #finale .f1 {
+        font-size: 1rem;
+    }
+
+    #finale .f2 {
+        font-size: .9rem;
+        margin: .5rem 0;
+    }
+
+    #finale h2,
+    #finale h3 {
+        font-size: 1.1rem;
+        margin-bottom: .6rem;
+    }
+}
+
+
+/* =========================================
+   TELAS GRANDES (desktop / TV)
+========================================= */
+
+@media (min-width: 1400px) {
+
+    :root {
+        --text-w: 70rem;
+    }
+
+    .tx {
+        max-height: 36vh;
+        max-height: 36dvh;
+    }
+}
+
+
+/* =========================================
+   ACESSIBILIDADE
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0s !important;
+    }
+
+    .ph img {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .tx > *,
+    #finale .finale-text > * {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orlando Luiz Athayde Junior — Uma vida em memórias</title>
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="intro">
+  <div class="intro-in">
+    <h1>Orlando Luiz<br>Athayde Junior</h1>
+    <p>Uma vida construída entre sonhos, conquistas, amizades e família.</p>
+    <button id="start" type="button">Começar a história</button>
+  </div>
+</section>
+
+<div id="deck" aria-live="polite"></div>
+<div id="chap"><div><span></span><h2></h2></div></div>
+
+<section id="finale">
+    <img src="me.jpeg" alt="Eu ao lado do meu pai" class="finale-photo">
+
+    <div class="finale-text">
+        <p class="f1">Pai, obrigado por ser quem você é.</p>
+
+        <p class="f2">
+            Você é minha maior fonte de inspiração.
+            Muito do que sou e de tudo que sonho ser
+            vem dos exemplos que você me deu. Te amo.
+        </p>
+
+        <h2>Feliz Aniversário</h2>
+
+        <button id="again" type="button">Rever a história</button>
+    </div>
+</section>
+
+<div id="top"><span id="where"></span><span id="count"></span></div>
+<div id="ctrl">
+  <button id="prev" type="button" aria-label="Slide anterior">‹</button>
+  <button id="auto" type="button" aria-label="Pausar ou retomar a apresentação automática">❚❚</button>
+  <button id="next" type="button" aria-label="Próximo slide">›</button>
+  <div id="seg" role="group" aria-label="Progresso"></div>
+  <button id="play" type="button" aria-label="Pausar ou retomar a música">♪</button>
+  <input id="vol" type="range" min="0" max="1" step="0.05" value="0.6" aria-label="Volume da música">
+  <button id="fs" type="button" aria-label="Tela cheia">⛶</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
